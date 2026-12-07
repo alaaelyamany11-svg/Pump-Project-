@@ -1,5 +1,5 @@
 # Read data
-pump <- read.csv(file.choose(), na.strings = "")
+pump <- read.csv("data/pump_data.csv", na.strings = "")
 
 dim(pump)
 names(pump)
@@ -159,6 +159,5 @@ table(pump$status_group)
 table(pump$year_known)
 
 # Save clean data
-write.csv(pump, "pump_clean.csv", row.names = FALSE)
-
+write.csv(pump, "data/pump_clean.csv", row.names = FALSE)
 getwd()
