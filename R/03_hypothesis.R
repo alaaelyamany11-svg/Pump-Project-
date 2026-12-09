@@ -1,6 +1,6 @@
 
 # ==========================================
-# Rama - EDA and Hypothesis Testing
+# EDA and Hypothesis Testing
 # ==========================================
 
 # Read cleaned dataset
@@ -35,7 +35,7 @@ known_pumps <- pump[pump$year_known == TRUE, ]
 boxplot(pump_age ~ status_group,
         data = known_pumps,
         main = "Pump Age by Status Group",
-        xlab = "Pump Status",
+        xlab = "",
         ylab = "Pump Age (Years)",
         col = c("lightgreen", "lightyellow", "lightcoral"),
         las = 2)
@@ -84,7 +84,7 @@ lines(density(known_height$gps_height),
 boxplot(gps_height ~ status_group,
         data = known_height,
         main = "GPS Height by Status Group",
-        xlab = "Pump Status",
+        xlab = "",
         ylab = "GPS Height",
         col = c("lightgreen", "lightyellow", "lightcoral"),
         las = 2)
@@ -185,7 +185,7 @@ table(age_extraction$extraction_type_class)
 boxplot(pump_age ~ extraction_type_class,
         data = age_extraction,
         main = "Pump Age by Extraction Type",
-        xlab = "Extraction Type",
+        xlab = "",
         ylab = "Pump Age (Years)",
         col = "lightblue",
         las = 2)
