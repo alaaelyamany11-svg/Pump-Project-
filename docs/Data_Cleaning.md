@@ -1,84 +1,119 @@
-#  Data Cleaning and Transformation
+# Data Cleaning and Preparation
 
-## 1. Data Inspection
+## 1. Initial Data Inspection
 
-The dataset was inspected using `dim()`, `names()`, `str()`, `head()`, and `is.na()`.
+The dataset was loaded using `read.csv()` and inspected using `dim()`, `names()`, `str()`, and `head()`.
 
-- Original dimensions: 59,400 rows and 41 columns.
-- Missing values: 46,094.
-- Duplicate rows: 0.
-- Duplicate IDs: 0.
+The original dataset contained:
+
+- 59,400 rows.
+- 41 columns.
+- 46,094 missing values.
+- No duplicate rows or duplicate IDs.
+
+Missing values, unique values, and zero values were checked before cleaning.
 
 ## 2. Column Removal
 
-Five columns were removed:
+Seven columns were removed for the following reasons:
 
-| Column | Reason |
+| Column | Reason for Removal |
 |---|---|
-| recorded_by | Constant value |
-| wpt_name | High cardinality |
-| subvillage | High cardinality and other location variables are available |
-| scheme_name | 47.42% missing values |
-| quantity_group | Identical to quantity |
+| recorded_by | Contains only one unique value |
+| wpt_name | Contains too many unique pump names |
+| subvillage | High number of categories and missing values |
+| scheme_name | Contains approximately 47.42% missing values |
+| quantity_group | Identical to the quantity column |
+| installer | High number of categories and missing values |
+| funder | High number of categories and missing values |
 
-After removal, the dataset contained 36 columns and 17,557 missing values.
+After removing these columns, the dataset contained 34 columns and 10,267 missing values.
 
-## 3. Missing and Invalid Values
+## 3. Handling Missing Values
 
-| Variable | Affected Values | Treatment |
-|---|---:|---|
-| construction_year | 20,709 | Replaced zeros with median (2000) |
-| longitude and latitude | 1,812 records | Replaced invalid coordinates with regional medians |
-| public_meeting | 3,334 | Replaced NA with unknown |
-| scheme_management | 3,877 | Replaced NA with unknown |
-| permit | 3,056 | Replaced NA with unknown |
-| installer | 3,655 NA values | Replaced with unknown |
-| funder | 3,635 NA values | Replaced with unknown |
-| gps_height | 20,438 zeros | Retained for separate analysis |
+### Construction Year
 
-## 4. Categorical Data Cleaning
+There were 20,709 records with a construction year equal to zero.
 
-The installer and funder columns were cleaned by:
+A histogram was used to examine the distribution of valid construction years. The distribution was negatively skewed, so the median was selected instead of the mean.
 
-- Converting text to lowercase.
-- Removing unnecessary spaces.
-- Replacing missing, empty, and zero values with `unknown`.
-- Keeping the top 15 known categories.
-- Grouping remaining categories as `other`.
+- Zero values were converted to NA.
+- Missing values were replaced with the median construction year (2000).
+- A logical variable called `year_known` was created to distinguish original valid years from estimated years.
 
-## 5. Feature Engineering
+### Geographical Location
+
+There were 1,812 records with a longitude equal to zero.
+
+Both longitude and latitude were treated as missing for these records. Missing coordinates were replaced with the median longitude and latitude of their corresponding region.
+
+The resulting coordinates represent estimated locations rather than exact pump locations.
+
+### Categorical Variables
+
+Missing values in the following categorical variables were replaced with `"unknown"`:
+
+| Variable | Missing Values Replaced |
+|---|---:|
+| public_meeting | 3,334 |
+| scheme_management | 3,877 |
+| permit | 3,056 |
+| Total | 10,267 |
+
+### GPS Height
+
+There were 20,438 records with a GPS height equal to zero. These values were retained for further analysis rather than replaced with estimated heights.
+
+## 4. Feature Engineering
 
 Two new variables were created:
 
-- `year_known`: Indicates whether the original construction year was retained as valid.
-- `pump_age`: Calculated as recorded year minus construction year.
+- **year_known:** Indicates whether the original construction year is available and consistent.
+- **pump_age:** Calculated by subtracting the construction year from the year of data collection.
 
-Nine negative pump ages were detected and replaced with the median valid known age of 13 years. Their construction years were adjusted, and `year_known` was set to FALSE.
+## 5. Handling Negative Pump Ages
 
-## 6. Final Validation
+After calculating pump age, nine records had negative ages because their construction years were later than their recorded years.
 
-| Metric | Before | After |
+These records were handled as follows:
+
+- Set `year_known` to FALSE.
+- Calculate the median age using pumps with valid known construction years.
+- Replace negative ages with the median age of 13 years.
+- Adjust the corresponding construction years to maintain consistency with the recorded years.
+
+The adjusted construction years are estimates.
+
+After this step, no negative pump ages remained.
+
+## 6. Final Data Validation
+
+The cleaned dataset was checked for missing values, duplicate rows, duplicate IDs, invalid construction years, zero longitude values, and negative pump ages.
+
+| Metric | Before Cleaning | After Cleaning |
 |---|---:|---:|
-| Rows | 59,400 | 59,400 |
-| Columns | 41 | 38 |
-| Missing values | 46,094 | 0 |
+| Number of rows | 59,400 | 59,400 |
+| Number of columns | 41 | 36 |
+| Missing values (NA) | 46,094 | 0 |
 | Duplicate rows | 0 | 0 |
 | Duplicate IDs | 0 | 0 |
 | Zero construction years | 20,709 | 0 |
 | Zero longitude values | 1,812 | 0 |
+| Negative pump ages after age calculation | 9 | 0 |
 
-- Negative pump ages after cleaning: 0.
-- Known construction years: 38,682.
-- Estimated or corrected construction years: 20,718.
-- No records were removed.
-- The target variable remained unchanged.
+### Construction Year Availability
 
-## 7. Data Export
+| year_known | Count |
+|---|---:|
+| TRUE | 38,682 |
+| FALSE | 20,718 |
 
-The cleaned dataset was saved using `write.csv()`.
+### Target Variable Distribution
 
-- Original dataset: `data/pump_data.csv`
-- Cleaned dataset: `data/pump_clean.csv`
-- Cleaning script: `R/cleaningdata.R`
+| Status | Count |
+|---|---:|
+| Functional | 32,259 |
+| Functional needs repair | 4,317 |
+| Non functional | 22,824 |
 
-The cleaned dataset is prepared for further statistical analysis, visualization, classification, and clustering.
+The target variable distribution remained
