@@ -1,6 +1,6 @@
 # 04_split.R - Sarah
 # stringsAsFactors = TRUE makes the text columns factors
-pump <- read.csv("pump_clean.csv", stringsAsFactors = TRUE)
+pump <- read.csv("data/pump_clean.csv", stringsAsFactors = TRUE)
 dim(pump)
 
 # keep the target and 15 predictors
