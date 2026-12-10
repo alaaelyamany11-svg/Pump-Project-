@@ -33,6 +33,10 @@ pump$subvillage <- NULL
 pump$scheme_name <- NULL
 pump$quantity_group <- NULL
 
+# Remove columns with too many categories
+pump$installer <- NULL
+pump$funder <- NULL
+
 dim(pump)
 sum(is.na(pump))
 
@@ -60,6 +64,7 @@ missing_location <- pump$longitude == 0
 pump$longitude[missing_location] <- NA
 pump$latitude[missing_location] <- NA
 
+# Replace missing coordinates by region median
 for (r in unique(pump$region)) {
 
   region_rows <- pump$region == r
@@ -80,43 +85,6 @@ pump$scheme_management[is.na(pump$scheme_management)] <- "unknown"
 
 pump$permit[is.na(pump$permit)] <- "unknown"
 
-# Clean installer and funder
-pump$installer <- tolower(trimws(pump$installer))
-pump$funder <- tolower(trimws(pump$funder))
-
-pump$installer[is.na(pump$installer) |
-               pump$installer == "" |
-               pump$installer == "0"] <- "unknown"
-
-pump$funder[is.na(pump$funder) |
-            pump$funder == "" |
-            pump$funder == "0"] <- "unknown"
-
-length(unique(pump$installer))
-length(unique(pump$funder))
-
-# Keep top 15 installers
-top_installers <- names(sort(table(
-  pump$installer[!pump$installer %in% c("unknown", "other")]
-), decreasing = TRUE))[1:15]
-
-pump$installer[!pump$installer %in%
-               c(top_installers, "unknown")] <- "other"
-
-# Keep top 15 funders
-top_funders <- names(sort(table(
-  pump$funder[!pump$funder %in% c("unknown", "other")]
-), decreasing = TRUE))[1:15]
-
-pump$funder[!pump$funder %in%
-            c(top_funders, "unknown")] <- "other"
-
-table(pump$installer)
-table(pump$funder)
-
-length(unique(pump$installer))
-length(unique(pump$funder))
-
 # Calculate pump age
 recorded_year <- as.numeric(substr(pump$date_recorded, 1, 4))
 
@@ -132,6 +100,7 @@ pump[pump$pump_age < 0,
 
 # Handle negative ages
 invalid_age <- pump$pump_age < 0
+
 pump$year_known[invalid_age] <- FALSE
 
 median_age <- median(pump$pump_age[pump$year_known])
@@ -160,4 +129,3 @@ table(pump$year_known)
 
 # Save clean data
 write.csv(pump, "data/pump_clean.csv", row.names = FALSE)
-getwd()
