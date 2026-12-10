@@ -1,14 +1,13 @@
 # Decision Tree - Omar
 # run 04_split.R first to get train.data and test.data
-
 library(party)
 
-pump.tree<-ctree(status_group~quantity+extraction_type_class+waterpoint_type+payment+source_type+water_quality+management_group+basin+permit+public_meeting+pump_age+gps_height+population+amount_tsh,data=train.data)
+pump.tree<-ctree(status_group~quantity+extraction_type_class+waterpoint_type+payment_type+source_type+quality_group+management_group+region+permit+public_meeting+pump_age+gps_height+population+longitude+latitude,data=train.data)
 pump.tree
 
 #Plotted Tree
 # tree gededa b depth = 3 alashan ne3raf ne3melaha plot 
-small.tree<-ctree(status_group~quantity+extraction_type_class+waterpoint_type+payment+source_type+water_quality+management_group+basin+permit+public_meeting+pump_age+gps_height+population+amount_tsh,data=train.data,controls=ctree_control(maxdepth=3))
+small.tree<-ctree(status_group~quantity+extraction_type_class+waterpoint_type+payment_type+source_type+quality_group+management_group+region+permit+public_meeting+pump_age+gps_height+population+longitude+latitude,data=train.data,controls=ctree_control(maxdepth=3))
 plot(small.tree,type="simple",main="Pump status tree")
 
 testPred<-predict(pump.tree,newdata=test.data)
