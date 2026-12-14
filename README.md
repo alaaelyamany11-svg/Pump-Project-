@@ -71,13 +71,6 @@ Pump-Project/
 - GitHub
 - R packages including `e1071` for Naive Bayes classification.
 
-## Team Members
-
-- Omar ramadan     
-- Alaa wael 
-- Rama mhd radwan
-- Hana ehab
-- Sarah thamer
 
 ## Project Status
 
