@@ -7,7 +7,6 @@
 
 cat("\n========================================\n")
 cat("PROJECT TESTING STARTED\n")
-cat("Decision Tree is intentionally excluded.\n")
 cat("========================================\n\n")
 
 # Set project working directory
@@ -34,6 +33,7 @@ script_names <- c(
   "02_eda.R",
   "03_hypothesis.R",
   "04_split.R",
+  "05_tree.R",
   "06_naive_bayes.R",
   "07_kmeans.R"
 )
@@ -106,8 +106,13 @@ stopifnot(nrow(test.data) > 0)
 cat("[PASS] Training rows:", nrow(train.data), "\n")
 cat("[PASS] Testing rows:", nrow(test.data), "\n")
 
+# Run Decision Tree (before Naive Bayes, 06 uses the same names testPred and tab)
+cat("\n--- TEST 5: DECISION TREE ---\n")
+source(file.path(project_dir, "R", "05_tree.R"))
+source(file.path(project_dir, "R", "test_tree.R"))
+
 # Run Naive Bayes
-cat("\n--- TEST 5: NAIVE BAYES ---\n")
+cat("\n--- TEST 6: NAIVE BAYES ---\n")
 source(file.path(project_dir, "R", "06_naive_bayes.R"))
 
 if (!exists("nb.accuracy")) {
@@ -121,7 +126,7 @@ cat("[PASS] Naive Bayes accuracy:",
     round(nb.accuracy * 100, 2), "%\n")
 
 # Run K-Means
-cat("\n--- TEST 6: K-MEANS ---\n")
+cat("\n--- TEST 7: K-MEANS ---\n")
 source(file.path(project_dir, "R", "07_kmeans.R"))
 
 if (!exists("kc")) {
@@ -137,5 +142,4 @@ cat("[PASS] Cluster sizes:", kc$size, "\n")
 # Final result
 cat("\n========================================\n")
 cat("ALL INCLUDED TESTS COMPLETED SUCCESSFULLY\n")
-cat("Decision Tree was NOT executed.\n")
 cat("========================================\n")
