@@ -17,5 +17,9 @@ tab[2,2] / sum(tab[,2])
 tab[3,3] / sum(tab[,3])
 
 # compare the two models
-barplot(c(nb.accuracy, accuracy), names.arg = c("Naive Bayes", "Decision tree"),
-        ylim = c(0, 1), ylab = "Accuracy", main = "Accuracy on the test set")
+if (exists("accuracy")) {
+  barplot(c(nb.accuracy, accuracy),
+          names.arg = c("Naive Bayes", "Decision tree"),
+          ylim = c(0, 1), ylab = "Accuracy",
+          main = "Accuracy on the test set")
+}

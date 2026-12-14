@@ -1,3 +1,4 @@
+
 # Decision Tree - Omar
 # run 04_split.R first to get train.data and test.data
 library(party)
@@ -17,3 +18,6 @@ tab
 # accuracy = number of correct decisions / total number of test examples
 accuracy<-(tab[1,1]+tab[2,2]+tab[3,3])/sum(tab)
 accuracy
+
+class.accuracy<-diag(tab)/colSums(tab)
+class.accuracy
