@@ -1,7 +1,6 @@
-
 # EDA and Hypothesis Testing
-
-# Read cleaned dataset
+library(rstatix)
+library(car)
 pump <- read.csv("data/pump_clean.csv")
 
 # Explore the dataset
@@ -17,16 +16,9 @@ table(pump$status_group)
 summary(pump$pump_age)
 summary(pump$gps_height)
 
-# Check missing values
-colSums(is.na(pump))
 
-# Check zero GPS heights
-sum(pump$gps_height == 0)
-
-
-# ==========================================
 # Chart 1: Pump Age by Status Group
-# ==========================================
+
 
 known_pumps <- pump[pump$year_known == TRUE, ]
 
@@ -39,9 +31,9 @@ boxplot(pump_age ~ status_group,
         las = 2)
 
 
-# ==========================================
+
 # Chart 2: Pump Age Distribution
-# ==========================================
+
 
 hist(known_pumps$pump_age,
      main = "Distribution of Pump Age",
@@ -56,9 +48,9 @@ lines(density(known_pumps$pump_age),
       lwd = 2)
 
 
-# ==========================================
+
 # Chart 3: GPS Height Distribution
-# ==========================================
+
 
 known_height <- pump[pump$gps_height != 0, ]
 
@@ -75,9 +67,8 @@ lines(density(known_height$gps_height),
       lwd = 2)
 
 
-# ==========================================
 # Chart 4: GPS Height by Status Group
-# ==========================================
+
 
 boxplot(gps_height ~ status_group,
         data = known_height,
@@ -88,9 +79,9 @@ boxplot(gps_height ~ status_group,
         las = 2)
 
 
-# ==========================================
+
 # Chart 5: Geographic Distribution by Status
-# ==========================================
+
 
 plot(pump$longitude,
      pump$latitude,
@@ -107,9 +98,9 @@ legend("topright",
        cex = 0.7)
 
 
-# ==========================================
+
 # H1: Pump Age and Functionality
-# ==========================================
+
 
 # Select pumps with known construction year
 known_pumps <- pump[pump$year_known == TRUE, ]
@@ -131,16 +122,20 @@ length(non_age)
 # Compare mean ages
 mean(fun_age)
 mean(non_age)
-
+# Check equality of variances
+leveneTest(pump_age ~ status_group,
+           data = known_pumps[
+             known_pumps$status_group == "functional" |
+               known_pumps$status_group == "non functional", ])
 # Welch's Independent Samples t-test
 # Used because the group variances are not equal
 print(t.test(fun_age, non_age,
              var.equal = FALSE))
 
 
-# ==========================================
+
 # H2: GPS Height and Status Group
-# ==========================================
+
 
 # Remove zero GPS heights
 height_data <- pump[pump$gps_height != 0, ]
@@ -152,17 +147,26 @@ table(height_data$status_group)
 aggregate(gps_height ~ status_group,
           data = height_data,
           mean)
+# Check equality of variances
+leveneTest(gps_height ~ status_group,
+           data = height_data)
 
-# ANOVA test for GPS Height
-height_result <- aov(gps_height ~ status_group,
-                     data = height_data)
+# Welch ANOVA
+height_result <- oneway.test(gps_height ~ status_group,
+                             data = height_data,
+                             var.equal = FALSE)
 
-print(summary(height_result))
+print(height_result)
+
+# Identify which groups differ
+print(games_howell_test(
+  data = height_data,
+  formula = gps_height ~ status_group
+))
 
 
-# ==========================================
 # H3: Pump Age and Extraction Type
-# ==========================================
+
 
 # Use pumps with known construction year
 age_extraction <- pump[pump$year_known == TRUE, ]
@@ -184,8 +188,18 @@ boxplot(pump_age ~ extraction_type_class,
         col = "lightblue",
         las = 2)
 
-# ANOVA: Pump Age and Extraction Type
-age_result <- aov(pump_age ~ extraction_type_class,
-                  data = age_extraction)
+leveneTest(pump_age ~ extraction_type_class,
+           data = age_extraction)
 
-print(summary(age_result))
+# Welch ANOVA
+age_result <- oneway.test(pump_age ~ extraction_type_class,
+                          data = age_extraction,
+                          var.equal = FALSE)
+
+print(age_result)
+
+# Identify which groups differ
+print(games_howell_test(
+  data = age_extraction,
+  formula = pump_age ~ extraction_type_class
+))
