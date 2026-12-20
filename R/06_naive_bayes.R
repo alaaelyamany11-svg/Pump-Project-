@@ -29,4 +29,3 @@ barplot(rbind(tree_class, nb_class), beside = TRUE,
         names.arg = c("Total", "Functional", "Needs repair", "Non functional"),
         legend = c("Decision tree", "Naive Bayes"),
         ylim = c(0, 100), main = "Accuracy on the test set (%)")
-

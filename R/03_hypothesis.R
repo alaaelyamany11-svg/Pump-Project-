@@ -1,7 +1,5 @@
 
-# ==========================================
 # EDA and Hypothesis Testing
-# ==========================================
 
 # Read cleaned dataset
 pump <- read.csv("data/pump_clean.csv")
@@ -45,7 +43,6 @@ boxplot(pump_age ~ status_group,
 # Chart 2: Pump Age Distribution
 # ==========================================
 
-
 hist(known_pumps$pump_age,
      main = "Distribution of Pump Age",
      xlab = "Pump Age (Years)",
@@ -57,6 +54,7 @@ hist(known_pumps$pump_age,
 lines(density(known_pumps$pump_age),
       col = "red",
       lwd = 2)
+
 
 # ==========================================
 # Chart 3: GPS Height Distribution
@@ -88,6 +86,7 @@ boxplot(gps_height ~ status_group,
         ylab = "GPS Height",
         col = c("lightgreen", "lightyellow", "lightcoral"),
         las = 2)
+
 
 # ==========================================
 # Chart 5: Geographic Distribution by Status
@@ -133,15 +132,11 @@ length(non_age)
 mean(fun_age)
 mean(non_age)
 
+# Welch's Independent Samples t-test
+# Used because the group variances are not equal
+print(t.test(fun_age, non_age,
+             var.equal = FALSE))
 
-# Independent Samples t-test
-
-t.test(fun_age, non_age,
-       var.equal = FALSE)
-
-# Wilcoxon Rank Sum Test
-
-wilcox.test(fun_age, non_age)
 
 # ==========================================
 # H2: GPS Height and Status Group
@@ -159,11 +154,11 @@ aggregate(gps_height ~ status_group,
           mean)
 
 # ANOVA test for GPS Height
-
 height_result <- aov(gps_height ~ status_group,
                      data = height_data)
 
-summary(height_result)
+print(summary(height_result))
+
 
 # ==========================================
 # H3: Pump Age and Extraction Type
@@ -180,8 +175,7 @@ aggregate(pump_age ~ extraction_type_class,
 # Check number of pumps in each type
 table(age_extraction$extraction_type_class)
 
-# H3: Pump Age by Extraction Type
-
+# Pump Age by Extraction Type
 boxplot(pump_age ~ extraction_type_class,
         data = age_extraction,
         main = "Pump Age by Extraction Type",
@@ -191,12 +185,7 @@ boxplot(pump_age ~ extraction_type_class,
         las = 2)
 
 # ANOVA: Pump Age and Extraction Type
-
 age_result <- aov(pump_age ~ extraction_type_class,
                   data = age_extraction)
 
-summary(age_result)
-
-
-
-
+print(summary(age_result))

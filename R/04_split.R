@@ -18,11 +18,12 @@ set.seed(123)
 ind <- sample(2, nrow(pump), prob = c(0.7, 0.3), replace = TRUE)
 train.data <- pump[ind == 1, ]
 test.data <- pump[ind == 2, ]
-
 # rows and classes in each set
-nrow(train.data)
-nrow(test.data)
-table(train.data$status_group)
-table(test.data$status_group)
-table(train.data$status_group) / nrow(train.data) * 100
-table(test.data$status_group) / nrow(test.data) * 100
+print(nrow(train.data))
+print(nrow(test.data))
+
+print(table(train.data$status_group))
+print(table(test.data$status_group))
+
+print(table(train.data$status_group) / nrow(train.data) * 100)
+print(table(test.data$status_group) / nrow(test.data) * 100)

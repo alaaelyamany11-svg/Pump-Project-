@@ -1,6 +1,6 @@
 # KMeans - Omar
 
-pump<-read.csv("pump_clean.csv")
+pump<-read.csv("data/pump_clean.csv")
 newpump<-data.frame(longitude=pump$longitude, latitude=pump$latitude)
 
 #KMeans
